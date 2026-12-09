@@ -13,5 +13,8 @@ export default defineConfig([
       "prefer-const": "error",
     },
   },
-  { files: ["**/*.js"], languageOptions: { sourceType: "commonjs" } },
+  {
+    files: ["**/*.js", "**/*.mjs", "**/*.cjs"],
+    languageOptions: { sourceType: "commonjs" },
+  },
 ]);
