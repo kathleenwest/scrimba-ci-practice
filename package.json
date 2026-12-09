@@ -5,6 +5,8 @@
   "scripts": {
     "format": "prettier . --write",
     "format:check": "prettier . --check",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "start": "node server.js",
     "test": "jest"
   },
