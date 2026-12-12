@@ -45,6 +45,44 @@ Docker Hub publishing requires these GitHub repository values:
 - `DOCKERHUB_USERNAME` repository variable
 - `DOCKERHUB_TOKEN` repository secret
 
+### Configure Docker Hub credentials on GitHub
+
+1. In the GitHub repository, open **Settings > Secrets and variables >
+   Actions**.
+2. On the **Variables** tab, create a repository variable named
+   `DOCKERHUB_USERNAME` and set its value to your Docker Hub username.
+3. On the **Secrets** tab, create a repository secret named `DOCKERHUB_TOKEN`
+   and set its value to a Docker Hub access token.
+
+The workflow references these values as `vars.DOCKERHUB_USERNAME` and
+`secrets.DOCKERHUB_TOKEN`. GitHub exposes repository variables and secrets only
+to the workflow; they are not automatically available in a local shell.
+
+### Configure Docker Hub credentials locally
+
+Set the same values in your local shell before running `docker login`. These
+local variables are for reproducing Docker Hub authentication outside GitHub
+Actions; the repository's npm scripts do not read them.
+
+For Bash or Zsh:
+
+```bash
+export DOCKERHUB_USERNAME="your-dockerhub-username"
+export DOCKERHUB_TOKEN="your-dockerhub-access-token"
+echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+```
+
+For PowerShell:
+
+```powershell
+$env:DOCKERHUB_USERNAME = "your-dockerhub-username"
+$env:DOCKERHUB_TOKEN = "your-dockerhub-access-token"
+$env:DOCKERHUB_TOKEN | docker login -u $env:DOCKERHUB_USERNAME --password-stdin
+```
+
+The local environment variables remain active only in the current shell session.
+Use a Docker Hub access token rather than your account password.
+
 ## Local setup
 
 Prerequisites:
