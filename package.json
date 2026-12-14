@@ -1,15 +1,17 @@
 {
-  "name": "s0o3eh6t1i",
+  "name": "cicd",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
+    "db:generate": "npx drizzle-kit generate",
+    "db:migrate": "node src/db/migrate.js",
     "docker:build": "docker build -t cicd .",
-    "docker:run": "docker run -p 3000:3000 --init --rm cicd",
-    "format": "prettier . --write",
-    "format:check": "prettier . --check",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "start": "node server.js",
+    "docker:run": "docker run -p 3000:3000 --init --env-file .env --rm cicd",
+    "format": "npx prettier . --write",
+    "format:check": "npx prettier . --check",
+    "lint": "npx eslint .",
+    "lint:fix": "npx eslint . --fix",
+    "start": "node src/server.js",
     "test": "jest"
   },
   "keywords": [],
@@ -17,14 +19,20 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "express": "^5.2.1"
+    "@neondatabase/serverless": "^1.0.2",
+    "dotenv": "^17.3.1",
+    "drizzle-orm": "^0.45.1",
+    "express": "^5.2.1",
+    "pg": "^8.20.0",
+    "validator": "^13.15.26"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.16.0",
-    "globals": "^17.15.0",
-    "jest": "^30.2.0",
-    "prettier": "3.10.2",
+    "drizzle-kit": "^0.31.10",
+    "eslint": "^10.6.0",
+    "globals": "^17.7.0",
+    "jest": "^30.4.2",
+    "prettier": "^3.9.4",
     "supertest": "^7.2.2"
   }
 }
