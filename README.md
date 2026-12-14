@@ -9,7 +9,10 @@ The project demonstrates:
 
 - Prettier formatting checks
 - ESLint linting
-- A basic Jest/Supertest API test
+- A Plant Therapist subscription frontend
+- A Jest/Supertest API test
+- PostgreSQL database access through Drizzle ORM
+- Database schema generation and migrations
 - A Docker image build
 - GitHub Actions for automated CI
 - Docker Hub publishing after a successful push to `main`
@@ -89,6 +92,7 @@ Prerequisites:
 
 - Node.js 24
 - npm
+- A PostgreSQL database or Neon database
 - Docker, if you want to build or run the container
 
 Install the dependencies:
@@ -96,6 +100,26 @@ Install the dependencies:
 ```bash
 npm ci
 ```
+
+Create a `.env` file in the repository root and set your database connection
+string:
+
+```dotenv
+DATABASE_URL="postgresql://username:password@host/database"
+```
+
+The application uses `DATABASE_URL` for database access. In Scrimba browser
+sandboxes or WebContainers, it uses Neon's HTTP driver; otherwise, it uses
+`pg` with a standard PostgreSQL connection.
+
+Generate and apply the database migrations before starting the application:
+
+```bash
+npm run db:generate
+npm run db:migrate
+```
+
+The generated migrations are written to `drizzle/migrations`.
 
 ## Project configuration
 
@@ -148,8 +172,27 @@ npm run lint:fix
 npm test
 ```
 
-The basic test in [app.test.js](app.test.js) sends a request to the Express app
-and verifies that `GET /` returns `Hello World.`.
+The test in [src/app.test.js](src/app.test.js) sends an invalid email to the
+subscriber API and verifies that the app returns a `400` response with an
+`Invalid email` error.
+
+### Generate database migrations
+
+```bash
+npm run db:generate
+```
+
+This uses [drizzle.config.js](drizzle.config.js) to generate migrations from
+[src/db/schema.js](src/db/schema.js).
+
+### Apply database migrations
+
+```bash
+npm run db:migrate
+```
+
+The migration script applies files from `drizzle/migrations` to the database
+configured by `DATABASE_URL`.
 
 ### Run the app
 
@@ -159,7 +202,10 @@ Start the application locally:
 npm start
 ```
 
-The server listens on `http://localhost:3000`.
+The server listens on `http://localhost:3000` and serves the Plant Therapist
+subscription page from [public/index.html](public/index.html). Submitting the
+form sends an email to `POST /api/subscribers`, which validates it and inserts
+it into the `subscribers` table. Duplicate emails are ignored.
 
 ### Build and run with Docker
 
@@ -184,5 +230,15 @@ The Docker command publishes port 3000 from the container to
 - [.github/workflows/ci.yaml](.github/workflows/ci.yaml) - GitHub Actions CI
   workflow
 - [Dockerfile](Dockerfile) - Node.js container image definition
-- [app.test.js](app.test.js) - basic Jest/Supertest test
+- [drizzle.config.js](drizzle.config.js) - Drizzle schema and migration output
+  configuration
+- [src/server.js](src/server.js) - application entry point
+- [src/app.js](src/app.js) - Express routes and static file handling
+- [src/app.test.js](src/app.test.js) - Jest/Supertest API test
+- [src/db/index.js](src/db/index.js) - PostgreSQL and Neon database connections
+- [src/db/migrate.js](src/db/migrate.js) - database migration runner
+- [src/db/schema.js](src/db/schema.js) - Drizzle subscribers table schema
+- [public/index.html](public/index.html) - subscription frontend
+- [public/scripts.js](public/scripts.js) - frontend form submission handling
+- [public/styles.css](public/styles.css) - subscription page styles
 - [eslint.config.mjs](eslint.config.mjs) - ESLint configuration
