@@ -1,9 +1,9 @@
-# Scrimba CI Practice
+# Scrimba CI/CD Practice
 
-This repository is a small example of a continuous integration (CI) setup built
-while following a Scrimba DevOps course. It is primarily intended as a
-reference for the basic CI workflow with GitHub, rather than as a production
-application.
+This repository is a small example of a continuous integration and continuous
+deployment (CI/CD) setup built while following a Scrimba DevOps course. It is
+primarily intended as a reference for the basic CI/CD workflow with GitHub,
+rather than as a production application.
 
 The project demonstrates:
 
@@ -14,7 +14,7 @@ The project demonstrates:
 - PostgreSQL database access through Drizzle ORM
 - Database schema generation and migrations
 - A Docker image build
-- GitHub Actions for automated CI
+- GitHub Actions for automated CI/CD
 - Docker Hub publishing and Render deployment after a successful push to `main`
 
 The project scripts are defined in [package.json](package.json), and the
@@ -25,7 +25,7 @@ GitHub Actions workflow is defined in
 
 Course link: **[Intro to DevOps on Scrimba](https://scrimba.com/intro-to-devops-c0tjgdu6ks)**
 
-## How CI works
+## How CI/CD works
 
 The workflow in [.github/workflows/ci.yaml](.github/workflows/ci.yaml) runs on
 pushes and pull requests targeting `main`.
@@ -61,11 +61,11 @@ The workflow references these values as `vars.DOCKERHUB_USERNAME` and
 `secrets.DOCKERHUB_TOKEN`. GitHub exposes repository variables and secrets only
 to the workflow; they are not automatically available in a local shell.
 
-## Continuous delivery to Render
+## Continuous deployment to Render
 
 The `deploy` job in [.github/workflows/ci.yaml](.github/workflows/ci.yaml) is a
-continuous delivery example. When a branch is merged into `main`, GitHub creates
-a push event for `main`:
+continuous deployment example. When a branch is merged into `main`, GitHub
+creates a push event for `main`:
 
 1. The `build-and-test` job runs the formatting, linting, and test checks.
 2. If those checks succeed, the `deploy` job starts in the `production`
