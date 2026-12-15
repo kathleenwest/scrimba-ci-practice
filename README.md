@@ -15,7 +15,7 @@ The project demonstrates:
 - Database schema generation and migrations
 - A Docker image build
 - GitHub Actions for automated CI
-- Docker Hub publishing after a successful push to `main`
+- Docker Hub publishing and Render deployment after a successful push to `main`
 
 The project scripts are defined in [package.json](package.json), and the
 GitHub Actions workflow is defined in
@@ -39,9 +39,9 @@ The `build-and-test` job:
 5. Runs linting with `npm run lint`.
 6. Runs the test suite with `npm test`.
 
-The `build-and-push` job runs only after the test job succeeds on a push to
-`main`. It logs in to Docker Hub and builds and pushes the image with both a
-`latest` tag and a commit SHA tag.
+The `deploy` job runs only after the test job succeeds on a push to `main`. It
+logs in to Docker Hub, builds and pushes the image with both a `latest` tag and
+a commit SHA tag, and then triggers the Render deploy hook.
 
 Docker Hub publishing requires these GitHub repository values:
 
@@ -60,6 +60,53 @@ Docker Hub publishing requires these GitHub repository values:
 The workflow references these values as `vars.DOCKERHUB_USERNAME` and
 `secrets.DOCKERHUB_TOKEN`. GitHub exposes repository variables and secrets only
 to the workflow; they are not automatically available in a local shell.
+
+## Continuous delivery to Render
+
+The `deploy` job in [.github/workflows/ci.yaml](.github/workflows/ci.yaml) is a
+continuous delivery example. When a branch is merged into `main`, GitHub creates
+a push event for `main`:
+
+1. The `build-and-test` job runs the formatting, linting, and test checks.
+2. If those checks succeed, the `deploy` job starts in the `production`
+   environment.
+3. The workflow logs in to Docker Hub and builds the application image.
+4. It pushes the image to Docker Hub with both a `latest` tag and a tag using
+   the commit SHA.
+5. It sends the SHA-tagged image URL to the Render deploy hook, which deploys
+   that exact image.
+
+Pull requests targeting `main` run the CI checks but do not deploy. A direct push
+to `main` or a merged pull request triggers the deployment because both events
+are pushes to `main`.
+
+### Get the Render deploy hook URL
+
+The deploy hook URL comes from the Render service that will run the application:
+
+1. Sign in to Render and open the project that contains the application service.
+2. Open the application service.
+3. Go to **Settings**.
+4. Find **Deploy Hook** and copy the hook URL.
+
+The URL is a secret because it allows a caller to trigger a deployment. Keep the
+full URL, including its query string, and do not commit it to the repository.
+
+### Add the deploy hook URL to GitHub
+
+Add the Render hook URL as a repository secret named
+`RENDER_DEPLOY_HOOK_URL`:
+
+1. In the GitHub repository, open **Settings > Secrets and variables >
+   Actions**.
+2. On the **Secrets** tab, select **New repository secret**.
+3. Enter `RENDER_DEPLOY_HOOK_URL` as the name.
+4. Paste the complete Render deploy hook URL as the value.
+5. Save the secret.
+
+The workflow reads this value as `secrets.RENDER_DEPLOY_HOOK_URL`. It appends
+the SHA-tagged Docker image URL to the hook request so Render deploys the image
+produced by the same successful `main` push.
 
 ### Configure Docker Hub credentials locally
 
