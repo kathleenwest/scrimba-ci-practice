@@ -16,6 +16,7 @@ The project demonstrates:
 - A Docker image build
 - GitHub Actions for automated CI/CD
 - Docker Hub publishing and Render deployment after a successful push to `main`
+- Automated database migrations before the application image is deployed
 
 The project scripts are defined in [package.json](package.json), and the
 GitHub Actions workflow is defined in
@@ -39,9 +40,10 @@ The `build-and-test` job:
 5. Runs linting with `npm run lint`.
 6. Runs the test suite with `npm test`.
 
-The `deploy` job runs only after the test job succeeds on a push to `main`. It
-logs in to Docker Hub, builds and pushes the image with both a `latest` tag and
-a commit SHA tag, and then triggers the Render deploy hook.
+The `deploy` job runs only after the `build-and-test` job succeeds on a push to
+`main`. It logs in to Docker Hub, sets up Node.js 24, installs dependencies,
+applies database migrations, builds and pushes the image with both a `latest`
+tag and a commit SHA tag, and then triggers the Render deploy hook.
 
 Docker Hub publishing requires these GitHub repository values:
 
@@ -61,6 +63,20 @@ The workflow references these values as `vars.DOCKERHUB_USERNAME` and
 `secrets.DOCKERHUB_TOKEN`. GitHub exposes repository variables and secrets only
 to the workflow; they are not automatically available in a local shell.
 
+### Configure the database connection on GitHub
+
+The deploy job uses `DATABASE_URL` to apply pending Drizzle migrations to the
+deployment database before it builds and publishes the application image:
+
+1. In the GitHub repository, open **Settings > Secrets and variables >
+   Actions**.
+2. On the **Secrets** tab, create a repository secret named `DATABASE_URL`.
+3. Set its value to the PostgreSQL connection string for the deployment
+   database.
+
+The workflow passes this secret to `npm run db:migrate`. If a migration fails,
+the deploy job stops before the Docker image is built or pushed.
+
 ## Continuous deployment to Render
 
 The `deploy` job in [.github/workflows/ci.yaml](.github/workflows/ci.yaml) is a
@@ -70,10 +86,13 @@ creates a push event for `main`:
 1. The `build-and-test` job runs the formatting, linting, and test checks.
 2. If those checks succeed, the `deploy` job starts in the `production`
    environment.
-3. The workflow logs in to Docker Hub and builds the application image.
-4. It pushes the image to Docker Hub with both a `latest` tag and a tag using
-   the commit SHA.
-5. It sends the SHA-tagged image URL to the Render deploy hook, which deploys
+3. The workflow logs in to Docker Hub, sets up Node.js 24, and installs
+   dependencies.
+4. It applies pending database migrations using the `DATABASE_URL` repository
+   secret.
+5. It builds the application image and pushes it to Docker Hub with both a
+   `latest` tag and a tag using the commit SHA.
+6. It sends the SHA-tagged image URL to the Render deploy hook, which deploys
    that exact image.
 
 Pull requests targeting `main` run the CI checks but do not deploy. A direct push
