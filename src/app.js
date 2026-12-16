@@ -27,7 +27,7 @@ app.post('/api/subscribers', async (req, res) => {
 
     await db
       .insert(subscribers)
-      .values({ email: req.body.email })
+      .values({ email })
       .onConflictDoNothing({ target: subscribers.email });
 
     res.sendStatus(200);
