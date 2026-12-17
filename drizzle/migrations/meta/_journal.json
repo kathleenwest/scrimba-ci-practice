@@ -22,6 +22,13 @@
       "when": 1797522906459,
       "tag": "0002_backfill_email_address",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797525575089,
+      "tag": "0003_puzzling_killmonger",
+      "breakpoints": true
     }
   ]
 }
