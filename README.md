@@ -77,6 +77,33 @@ deployment database before it builds and publishes the application image:
 The workflow passes this secret to `npm run db:migrate`. If a migration fails,
 the deploy job stops before the Docker image is built or pushed.
 
+## Drizzle database migrations
+
+The Drizzle schema in [src/db/schema.js](src/db/schema.js) defines the current
+database structure. [drizzle.config.js](drizzle.config.js) configures Drizzle
+Kit to generate PostgreSQL migrations in `drizzle/migrations`.
+
+When the schema changes:
+
+1. Update `src/db/schema.js`.
+2. Generate a migration with `npm run db:generate`.
+3. Review the generated SQL in `drizzle/migrations` to confirm it makes the
+   intended change. Pay particular attention to destructive operations such as
+   dropping a column or constraint.
+4. Commit the generated SQL and its associated files in
+   `drizzle/migrations/meta` with the schema change.
+5. Apply pending migrations to your local database with `npm run db:migrate`.
+
+Do not edit migrations that have already been applied to a shared or production
+database. Create a new migration for follow-up changes. Drizzle records applied
+migrations in the database, so rerunning the migration command applies only
+pending migrations.
+
+On a push to `main`, the deploy job applies migrations using the `DATABASE_URL`
+secret before it builds or publishes the Docker image and triggers Render. If a
+migration fails, the workflow stops and does not continue deployment. Pull
+requests run the CI checks but do not apply migrations.
+
 ## Continuous deployment to Render
 
 The `deploy` job in [.github/workflows/ci.yaml](.github/workflows/ci.yaml) is a
@@ -273,6 +300,11 @@ subscription page from [public/index.html](public/index.html). Submitting the
 form sends an email to `POST /api/subscribers`, which validates it and inserts
 it into the `subscribers` table. Duplicate emails are ignored.
 
+The `GET /health` endpoint checks database connectivity. It returns
+`{"status":"ok"}` with HTTP 200 when the database is available, or a
+`{"status":"error","message":"Database unavailable"}` response with HTTP 503
+when it is not.
+
 ### Build and run with Docker
 
 Build the image:
@@ -299,7 +331,8 @@ The Docker command publishes port 3000 from the container to
 - [drizzle.config.js](drizzle.config.js) - Drizzle schema and migration output
   configuration
 - [src/server.js](src/server.js) - application entry point
-- [src/app.js](src/app.js) - Express routes and static file handling
+- [src/app.js](src/app.js) - Express routes, including the database health check,
+  and static file handling
 - [src/app.test.js](src/app.test.js) - Jest/Supertest API test
 - [src/db/index.js](src/db/index.js) - PostgreSQL and Neon database connections
 - [src/db/migrate.js](src/db/migrate.js) - database migration runner
