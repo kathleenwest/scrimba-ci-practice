@@ -9,6 +9,7 @@ The project demonstrates:
 
 - Prettier formatting checks
 - ESLint linting
+- npm dependency auditing for high-severity vulnerabilities
 - A Plant Therapist subscription frontend
 - A Jest/Supertest API test
 - PostgreSQL database access through Drizzle ORM
@@ -36,9 +37,21 @@ The `build-and-test` job:
 1. Checks out the repository.
 2. Sets up Node.js 24.
 3. Installs dependencies with `npm ci`.
-4. Checks formatting with `npm run format:check`.
-5. Runs linting with `npm run lint`.
-6. Runs the test suite with `npm test`.
+4. Audits dependencies with `npm run audit`.
+5. Checks formatting with `npm run format:check`.
+6. Runs linting with `npm run lint`.
+7. Runs the test suite with `npm test`.
+
+The `audit` script runs `npm audit --audit-level=high`. The audit reports
+dependency vulnerabilities and fails the CI job when it finds a high- or
+critical-severity vulnerability. Lower-severity findings do not fail the job.
+
+### Pull request merge requirement
+
+The GitHub repository is configured to require the `build-and-test` status
+check before a pull request can be merged into the default branch, `main`. The
+check includes the dependency audit, formatting check, lint, and tests, so a
+failure in any of these steps blocks the merge until the checks pass.
 
 The `deploy` job runs only after the `build-and-test` job succeeds on a push to
 `main`. It logs in to Docker Hub, sets up Node.js 24, installs dependencies,
@@ -258,6 +271,15 @@ Automatically fix lint issues where possible:
 ```bash
 npm run lint:fix
 ```
+
+### Audit dependencies
+
+```bash
+npm run audit
+```
+
+This runs `npm audit --audit-level=high`, returning a failing status when
+high- or critical-severity dependency vulnerabilities are found.
 
 ### Run tests
 
