@@ -9,6 +9,7 @@
     "docker:run": "docker run -p 3000:3000 --init --env-file .env --rm cicd",
     "format": "npx prettier . --write",
     "format:check": "npx prettier . --check",
+    "audit": "npm audit --audit-level=high",
     "lint": "npx eslint .",
     "lint:fix": "npx eslint . --fix",
     "start": "node src/server.js",
